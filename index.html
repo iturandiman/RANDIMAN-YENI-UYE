@@ -229,6 +229,9 @@ list.addEventListener("click",e=>{
   if(a){
     const i=+a.dataset.i;
     if(i>st.done){e.preventDefault();return}
+    e.preventDefault();
+    const w=window.open(a.href,"_blank");
+    if(w){try{w.opener=null}catch(_){}w.focus()}else location.href=a.href;
     if(!st.opened.includes(i)){st.opened.push(i);save();setTimeout(render,50)}
     return;
   }

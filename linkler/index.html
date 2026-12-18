@@ -79,6 +79,12 @@ footer{margin-top:40px;font-size:13px;opacity:.6}
 
 <script>
 {
+document.querySelector(".links").addEventListener("click",e=>{
+  const a=e.target.closest("a[href]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();
+  const w=window.open(a.href,"_blank");
+  if(w){try{w.opener=null}catch(_){}w.focus()}else location.href=a.href;
+});
 const v=document.getElementById("vid");
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause()}
 else{const p=v.play();if(p&&p.catch)p.catch(()=>{})}
