@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Randıman üye checklist</title>
+<meta name="claude:search" content="İTÜ Randıman takımının yeni üyeleri için adım adım checklist sayfası. Her adımda bir link açılıp işaretlenir; önceki adım bitmeden sonraki açılmaz. Lacivert üst bar, beyaz zemin, sade bir öğrenci takımı sitesi görünümünde; onboarding listesi, yapılacaklar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#052447;--blue:#214369;--bg:light-dark(#ffffff,#071a33);--ink:light-dark(#1b2633,#e6ebf2);--mut:light-dark(#5b6675,#9aa8ba);--line:light-dark(#dfe3e8,#1f3654);--soft:light-dark(#f2f5f8,#0c2443)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.2}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.02em;font-size:17px}
+.logo span{font-weight:500;opacity:.75}
+.top nav{display:flex;gap:16px;font-size:14px}
+.top nav a{text-decoration:none;opacity:.85}
+.top nav a:hover{opacity:1;text-decoration:underline}
+.hero{background:var(--blue);color:#fff;padding:34px 0 30px}
+.hero h1{font-size:clamp(28px,5vw,38px);font-weight:800}
+.hero p{margin:10px 0 0;max-width:58ch;opacity:.9}
+.prog{margin-top:20px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
+.prog .bar{flex:1;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+</style>
+<div class="top">
+  <div class="wrap">
+    <div class="logo">İTÜ RANDIMAN <span>| Baja SAE</span></div>
+    <nav>
+      <a href="https://www.instagram.com/iturandiman/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.linkedin.com/company/iturandiman" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+  </div>
+</div>
+<section class="hero">
+  <div class="wrap">
+    <h1>Yeni üye checklist'i</h1>
+    <p>Takıma hoş geldin! Aşağıdaki adımları sırayla tamamlaman gerekiyor. Her adımda önce linke tıkla, işini bitir, sonra "Tamamladım"a bas. Bir adım bitmeden sonraki açılmıyor.</p>
+    <div class="prog"><div class="bar"><i id="fill"></i></div><span id="cnt">0/4</span></div>
+  </div>
+</section>
+
+<style>
+main{padding:28px 0 20px}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;border:2px solid var(--line);color:var(--mut)}
+li.now .n{border-color:var(--blue);background:var(--blue);color:#fff}
+li.ok .n{border-color:var(--navy);background:var(--navy);color:#fff}
+:root[data-theme=dark] li.ok .n,:root:not([data-theme=light]) li.ok .n{border-color:light-dark(var(--navy),#e6ebf2)}
+li h2{font-size:18px;font-weight:700;margin-top:4px}
+li p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.go,.done{font:600 14px/1 Montserrat,Arial,sans-serif;min-height:42px;padding:0 16px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.go{background:var(--blue);color:#fff;border:1px solid var(--blue)}
+.go:hover{background:var(--navy);border-color:var(--navy)}
+.done{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.done:not(:disabled):hover{border-color:var(--blue)}
+.done:disabled{opacity:.4;cursor:not-allowed}
+.go:focus-visible,.done:focus-visible,.reset:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hint{font-size:13px;color:var(--mut)}
+li.ok .go{background:transparent;color:var(--mut);border-color:var(--line)}
+li.ok .tag{font-size:13px;font-weight:600;color:var(--blue)}
+:root:not([data-theme=light]) li.ok .tag{color:light-dark(var(--blue),#9fb9da)}
+li.lock{opacity:.5}
+li.lock .go{pointer-events:none;background:var(--soft);color:var(--mut);border-color:var(--line)}
+.fin{display:none;margin-top:24px;padding:18px 20px;background:var(--soft);border-left:4px solid var(--blue);border-radius:4px}
+.fin.on{display:block}
+.fin b{display:block;font-size:17px}
+.fin span{color:var(--mut);font-size:15px}
+.reset{margin-top:18px;font:13px Montserrat,Arial,sans-serif;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:40px;padding:0}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 28px;font-size:13px;color:var(--mut)}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+</style>
+<main>
+  <div class="wrap">
+    <ol id="list"></ol>
+    <div class="fin" id="fin">
+      <b>Tüm adımları tamamladın, teşekkürler!</b>
+      <span>Takımla ilgili duyurular grup üzerinden yapılacak.</span>
+    </div>
+    <button class="reset" id="reset" type="button">İlerlemeyi sıfırla</button>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    İTÜ Randıman Proje Takımı · İTÜ Makina Fakültesi<br>
+    Sorun olursa: itu.randiman@gmail.com
+  </div>
+</footer>
+
+<script>
+{
+const steps=[
+  {t:"BAJA SAE sitesine kayıt ol",d:"bajasae.net'te hesap oluştur ve İTÜ Randıman takımına katılma isteği gönder.",u:"https://www.bajasae.net/",b:"bajasae.net"},
+  {t:"Instagram'dan takip et ve postları beğen",d:"@iturandiman hesabını takip et, son paylaşımları beğen.",u:"https://www.instagram.com/iturandiman/",b:"Instagram"},
+  {t:"LinkedIn'den takip et ve postları beğen",d:"İTÜ Randıman sayfasını takip et, son paylaşımları beğen.",u:"https://www.linkedin.com/company/iturandiman",b:"LinkedIn"},
+  {t:"Üye bilgi formunu doldur",d:"Bilgilerini eksiksiz doldurup formu gönder.",u:"https://docs.google.com/forms/d/e/1FAIpQLSceblJ6-XFV92-CBJHKbFG-LMW-Jpm-1gmwZ3eGRBzqo6e1xA/viewform",b:"Formu aç"}
+];
+const KEY="randiman-checklist-v1";
+let st={done:0,opened:[]};
+const h=window.claude?.hot;
+function load(d){
+  if(d&&typeof d.done==="number"){st=d;return}
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.done==="number")st=s}catch(e){}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const list=document.getElementById("list");
+function render(){
+  list.innerHTML=steps.map((s,i)=>{
+    const ok=i<st.done,now=i===st.done,lock=i>st.done,op=st.opened.includes(i);
+    return `<li class="${ok?"ok":now?"now":"lock"}">
+      <div class="n">${ok?"✓":i+1}</div>
+      <div>
+        <h2>${s.t}</h2>
+        <p>${s.d}</p>
+        <div class="act">
+          <a class="go" data-i="${i}" ${lock?'aria-disabled="true" tabindex="-1"':`href="${s.u}" target="_blank" rel="noopener"`}>${s.b}</a>
+          ${now?`<button class="done" type="button" data-d="${i}" ${op?"":"disabled"}>Tamamladım</button>${op?"":'<span class="hint">Önce linke tıklaman lazım</span>'}`:""}
+          ${ok?'<span class="tag">Tamamlandı</span>':""}
+          ${lock?'<span class="hint">Önceki adımı bitirince açılacak</span>':""}
+        </div>
+      </div>
+    </li>`}).join("");
+  document.getElementById("fill").style.width=(st.done/steps.length*100)+"%";
+  document.getElementById("cnt").textContent=`${st.done}/${steps.length}`;
+  document.getElementById("fin").classList.toggle("on",st.done>=steps.length);
+}
+list.addEventListener("click",e=>{
+  const a=e.target.closest("a.go");
+  if(a){
+    const i=+a.dataset.i;
+    if(i>st.done){e.preventDefault();return}
+    if(!st.opened.includes(i)){st.opened.push(i);save();setTimeout(render,50)}
+    return;
+  }
+  const b=e.target.closest("button.done");
+  if(b&&!b.disabled){
+    const i=+b.dataset.d;
+    if(i===st.done){st.done++;save();render();
+      const nx=list.querySelector("li.now .go");if(nx)nx.focus()}
+  }
+});
+document.getElementById("reset").addEventListener("click",()=>{st={done:0,opened:[]};save();render()});
+addEventListener("claude:export",e=>e.detail.setRows("#list",steps.map((s,i)=>({"Adım":String(i+1),"Görev":s.t,"Açıklama":s.d,"Link":s.u,"Durum":i<st.done?"Tamamlandı":"Bekliyor"}))));
+h?.snapshot?.(()=>st);
+function start(d){load(d);render()}
+h?.ready?h.ready(start):start(h?.data??null);
+}
+</script>
+</body>
+</html>
