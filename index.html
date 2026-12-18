@@ -78,11 +78,12 @@ a{color:inherit}
 </section>
 
 <style>
-.band{background:var(--mud);color:#f1e8dc;padding:26px 0 24px;border-top:4px solid var(--orange)}
+.band{background:var(--mud);color:#f1e8dc;padding:26px 0 4px;border-top:4px solid var(--orange)}
+.roadbar{position:sticky;top:0;z-index:5;background:var(--mud);color:#f1e8dc;padding:0 0 14px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
 .band h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(30px,5vw,40px);letter-spacing:.01em}
 .band h2 b{color:var(--orange);font-weight:400}
 .band p{margin:8px 0 0;opacity:.85;max-width:58ch}
-.prog{margin-top:14px;display:flex;align-items:flex-end;gap:14px;font-weight:700;font-size:14px}
+.prog{margin-top:0;display:flex;align-items:flex-end;gap:14px;font-weight:700;font-size:14px}
 .track{flex:1;position:relative;padding-top:54px}
 .road{position:relative;height:18px;background:#4a3626;border-top:2px solid #6b5038;border-bottom:2px solid #1a120c;border-radius:3px;overflow:hidden}
 .road::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,var(--sand) 0 14px,transparent 14px 28px);opacity:.55}
@@ -125,6 +126,10 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 28px;font
   <div class="wrap">
     <h2>Küçük işler <b>listesi</b></h2>
     <p>Her adımda önce linke tıkla, işini bitir, sonra "Tamamladım"a bas.</p>
+  </div>
+</section>
+<div class="roadbar">
+  <div class="wrap">
     <div class="prog">
       <div class="track" aria-hidden="true">
         <div class="road"><i id="fill"></i></div>
@@ -134,7 +139,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 28px;font
       <span id="cnt">0/4</span>
     </div>
   </div>
-</section>
+</div>
 <main>
   <div class="wrap">
     <ol id="list"></ol>
@@ -200,7 +205,7 @@ list.addEventListener("click",e=>{
   if(b&&!b.disabled){
     const i=+b.dataset.d;
     if(i===st.done){st.done++;save();render();
-      const nx=list.querySelector("li.now .go");if(nx)nx.focus()}
+      const nx=list.querySelector("li.now .go");if(nx)nx.focus({preventScroll:true})}
   }
 });
 document.getElementById("reset").addEventListener("click",()=>{st={done:0,opened:[]};save();render()});
