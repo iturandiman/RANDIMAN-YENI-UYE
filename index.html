@@ -28,8 +28,7 @@ a{color:inherit}
 .hero::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(43,31,22,.7) 0%,rgba(43,31,22,.5) 40%,rgba(43,31,22,.88) 82%,var(--mud) 100%),radial-gradient(ellipse at 50% 60%,rgba(232,115,28,.18),transparent 70%)}
 .hero>:not(video){position:relative;z-index:2}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;flex-wrap:wrap}
-.logo{font-weight:800;letter-spacing:.02em;font-size:17px}
-.logo span{font-weight:500;opacity:.75}
+.logo{height:64px;width:auto;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
 .top nav{display:flex;gap:18px;font-size:14px;font-weight:600}
 .top nav a{text-decoration:none;opacity:.9}
 .top nav a:hover{opacity:1;color:var(--orange)}
@@ -55,7 +54,7 @@ a{color:inherit}
 <section class="hero">
   <video id="vid" autoplay muted loop playsinline poster="hero.jpg"><source src="hero.mp4" type="video/mp4"></video>
   <div class="top">
-    <div class="logo">İTÜ RANDIMAN <span>| Baja SAE</span></div>
+    <img class="logo" src="logo-beyaz.svg" alt="İTÜ Randıman Takımı" width="96" height="55">
     <nav>
       <a href="https://www.instagram.com/iturandiman/" target="_blank" rel="noopener">Instagram</a>
       <a href="https://www.linkedin.com/company/iturandiman" target="_blank" rel="noopener">LinkedIn</a>
