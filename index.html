@@ -171,6 +171,7 @@ const course=document.getElementById("course"),car=document.getElementById("car"
 const P={b:document.getElementById("rdBase"),e:document.getElementById("rdEdge"),d:document.getElementById("rdDone"),l:document.getElementById("rdLine")};
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let stops=[],total=0,carL=null,anim=0,finL=1e9;
+let S=[],SL=[],NL=[],feats=[],totalS=0;
 function layout(){
   const cr=course.getBoundingClientRect(),lis=[...list.querySelectorAll("li")];
   if(lis.length<2||!cr.width)return;
@@ -182,40 +183,101 @@ function layout(){
   for(let k=0;k<lis.length-1;k++){
     const g0=rel(lis[k].getBoundingClientRect()).b,g1=rel(lis[k+1].getBoundingClientRect()).t,gh=g1-g0;
     const yA=g0+gh*.3,yB=g0+gh*.72,R=(yB-yA)/2,ym=(yA+yB)/2;
-    seg.push(`L${x0},${yA-r}`,`Q${x0},${yA} ${x0+r},${yA}`,`L${xR-R},${yA}`,`A${R},${R} 0 0 1 ${xR},${ym}`);
-    mark[k+1]=seg.length;
-    seg.push(`A${R},${R} 0 0 1 ${xR-R},${yB}`,`L${x0+r},${yB}`,`Q${x0},${yB} ${x0},${yB+r}`,`L${x0},${c[k+1][1]}`);
+    seg.push(`L${x0},${yA-r}`,`Q${x0},${yA} ${x0+r},${yA}`);mark["u"+k]=seg.length;
+    seg.push(`L${xR-R},${yA}`);mark["ue"+k]=seg.length;
+    seg.push(`A${R},${R} 0 0 1 ${xR},${ym}`,`A${R},${R} 0 0 1 ${xR-R},${yB}`);mark["l"+k]=seg.length;
+    seg.push(`L${x0+r},${yB}`);mark["le"+k]=seg.length;
+    seg.push(`Q${x0},${yB} ${x0},${yB+r}`,`L${x0},${c[k+1][1]}`);
   }
-  const last=rel(lis[lis.length-1].getBoundingClientRect()).b,yF=last+56,xF=Math.max(x0+120,cr.width*.62);
-  seg.push(`L${x0},${yF-r}`,`Q${x0},${yF} ${x0+r},${yF}`,`L${xF},${yF}`);
-  mark.fin=seg.length;
+  const last=rel(lis[lis.length-1].getBoundingClientRect()).b,yF=last+56,xF=Math.max(x0+150,cr.width*.66);
+  seg.push(`L${x0},${yF-r}`,`Q${x0},${yF} ${x0+r},${yF}`);mark.f0=seg.length;
+  seg.push(`L${xF},${yF}`);mark.fin=seg.length;
   seg.push(`L${xR},${yF}`);
-  const d=head+seg.join("");
+  const sk=document.createElementNS("http://www.w3.org/2000/svg","path");
+  document.getElementById("rd").appendChild(sk);
+  const len=i=>{sk.setAttribute("d",head+seg.slice(0,i).join(""));return sk.getTotalLength()};
+  const M={};for(const k in mark)M[k]=len(mark[k]);
+  sk.setAttribute("d",head+seg.join(""));totalS=sk.getTotalLength();
+  // features (skeleton length units)
+  const moguls=[],K=lis.length-1;
+  const span=(a,b,f)=>a+(b-a)*f;
+  feats=[];
+  for(let k=0;k<K;k++){
+    const ua=M["u"+k],ub=M["ue"+k],la=M["l"+k],lb=M["le"+k];
+    if(k===1){const s0=span(ua,ub,.3);feats.push({t:"ramp",s0,rl:34,jl:Math.min(150,(ub-ua)*.32),h:18,H:30})}
+    else if(k===2){const s0=span(ua,ub,.3),n=Math.max(4,Math.min(7,Math.floor((ub-ua)*.35/20)));feats.push({t:"tires",s0,n,sp:20})}
+    else for(const f of [.3,.45,.6])moguls.push([span(ua,ub,f),9]);
+    for(const f of [.25,.4,.55,.7])moguls.push([span(la,lb,f),k%2?11:7]);
+  }
+  for(const f of [.35,.6])moguls.push([span(M.f0,M.fin,f),7]);
+  // sample
+  S=[];SL=[];NL=[0];
+  const N=Math.ceil(totalS/3);
+  for(let i=0;i<=N;i++){
+    const sv=Math.min(totalS,i*totalS/N),pt=sk.getPointAtLength(sv),pa=sk.getPointAtLength(Math.max(0,sv-1.5)),pb=sk.getPointAtLength(Math.min(totalS,sv+1.5));
+    let tx=pb.x-pa.x,ty=pb.y-pa.y;const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+    const fade=Math.min(1,sv/60,(totalS-sv)/40);
+    const w=(3.2*Math.sin(sv/31)+2.4*Math.sin(sv/13.7+1.1)+1.2*Math.sin(sv/6.1+.4))*fade;
+    let x=pt.x+(-ty)*w,y=pt.y+tx*w;
+    if(Math.abs(tx)>.85){let bm=0;for(const[cS,h]of moguls)bm+=h*Math.exp(-(((sv-cS)/16)**2));y-=bm}
+    S.push([x,y]);SL.push(sv);
+    if(i)NL.push(NL[i-1]+Math.hypot(x-S[i-1][0],y-S[i-1][1]));
+  }
+  sk.remove();
+  const d="M"+S.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join("L");
   for(const k in P)P[k].setAttribute("d",d);
-  total=P.b.getTotalLength();
-  const tmp=document.createElementNS("http://www.w3.org/2000/svg","path");
-  document.getElementById("rd").appendChild(tmp);
-  const len=i=>{tmp.setAttribute("d",head+seg.slice(0,i).join(""));return tmp.getTotalLength()};
-  stops=[0];for(let k=1;k<lis.length;k++)stops.push(len(mark[k]-1)-36);stops.push(total-30);
-  finL=len(mark.fin);
-  tmp.remove();
-  let fl="";for(let i=0;i<6;i++)for(let j=0;j<2;j++)fl+=`<rect x="${xF-4+j*4}" y="${yF-11+i*3.67}" width="4" height="3.67" fill="${(i+j)%2?"#2b1f16":"#f1e8dc"}"/>`;
-  document.getElementById("finish").innerHTML=fl;
-  flag.style.left=(xF+6)+"px";flag.style.top=(yF-8)+"px";
+  total=NL[NL.length-1];
+  stops=[0];for(let k=0;k<K;k++)stops.push(M["ue"+k]-36);stops.push(totalS-30);
+  finL=M.fin;
+  // draw ramp, tires, finish
+  let g="";
+  for(const f of feats){
+    if(f.t==="ramp"){
+      const a=at(f.s0),b=at(f.s0+f.rl),e=at(f.s0+f.rl+f.jl);
+      g+=`<path d="M${a[0]},${a[1]+9} L${b[0]},${b[1]-f.h+2} L${b[0]+3},${b[1]-f.h+2} L${b[0]+3},${b[1]+9}Z" fill="#8a6a4a" stroke="#2b1f16" stroke-width="2" stroke-linejoin="round"/>`;
+      g+=`<path d="M${b[0]+4},${b[1]+9} L${b[0]+4},${b[1]-2} M${b[0]+12},${b[1]+9}L${b[0]+12},${b[1]+2}" stroke="#2b1f16" stroke-width="1.5" opacity=".6"/>`;
+      g+=`<path d="M${e[0]-26},${e[1]+9} Q${e[0]-12},${e[1]-6} ${e[0]+6},${e[1]+9}Z" fill="#8a6a4a" stroke="#2b1f16" stroke-width="2"/>`;
+    }else if(f.t==="tires"){
+      for(let i=0;i<f.n;i++){const q=at(f.s0+i*f.sp+f.sp/2);g+=`<g transform="translate(${q[0]},${q[1]-3})"><circle r="9" fill="#141009"/><circle r="9" fill="none" stroke="#3a2c20" stroke-width="2" stroke-dasharray="2.5 2"/><circle r="4" fill="#5a4330"/></g>`}
+    }
+  }
+  const fq=at(M.fin);
+  for(let i=0;i<6;i++)for(let j=0;j<2;j++)g+=`<rect x="${fq[0]-4+j*4}" y="${fq[1]-11+i*3.67}" width="4" height="3.67" fill="${(i+j)%2?"#2b1f16":"#f1e8dc"}"/>`;
+  document.getElementById("finish").innerHTML=g;
+  flag.style.left=(fq[0]+8)+"px";flag.style.top=(fq[1]-8)+"px";
   const target=stops[Math.min(st.done,stops.length-1)];
   if(carL===null||RM){carL=target;place(carL)}else if(Math.abs(target-carL)>.5){drive(target)}else place(carL);
 }
-function place(l){
-  const p=P.b.getPointAtLength(l),a=P.b.getPointAtLength(Math.max(0,l-2)),b=P.b.getPointAtLength(Math.min(total,l+2));
-  const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-  car.style.transform=Math.abs(ang)>100?`translate(${p.x}px,${p.y}px) rotate(${ang-180}deg) scaleX(-1)`:`translate(${p.x}px,${p.y}px) rotate(${ang}deg)`;
-  flag.classList.toggle("wave",l>=finL);
-  P.d.setAttribute("stroke-dasharray",`${l} ${total}`);
+function idx(sv){const n=SL.length-1;const f=Math.max(0,Math.min(n,sv/totalS*n));return f}
+function at(sv){const f=idx(sv),i=Math.floor(f),j=Math.min(SL.length-1,i+1),u=f-i;return[S[i][0]+(S[j][0]-S[i][0])*u,S[i][1]+(S[j][1]-S[i][1])*u]}
+function nlen(sv){const f=idx(sv),i=Math.floor(f),j=Math.min(NL.length-1,i+1);return NL[i]+(NL[j]-NL[i])*(f-i)}
+function lift(sv){
+  for(const f of feats){
+    if(f.t==="ramp"){
+      const a=f.s0,b=a+f.rl,e=b+f.jl;
+      if(sv>=a&&sv<b)return[f.h*(sv-a)/f.rl,-Math.atan(f.h/f.rl)*180/Math.PI];
+      if(sv>=b&&sv<e){const u=(sv-b)/f.jl,L=f.h*(1-u)+f.H*4*u*(1-u),dL=(-f.h+f.H*4*(1-2*u))/f.jl;return[L,-Math.atan(dL)*180/Math.PI*.8]}
+    }else if(f.t==="tires"){
+      const a=f.s0,e=a+f.n*f.sp;
+      if(sv>=a&&sv<e){const ph=(sv-a)/f.sp*Math.PI;return[3+7*Math.abs(Math.sin(ph)),-14*Math.cos(ph)*Math.sign(Math.sin(ph))]}
+    }
+  }
+  return[0,0];
+}
+function place(sv){
+  if(!S.length)return;
+  const p=at(sv),a=at(Math.max(0,sv-3)),b=at(Math.min(totalS,sv+3));
+  let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  const[lf,tl]=lift(sv);
+  const y=p[1]-lf;
+  car.style.transform=Math.abs(ang)>100?`translate(${p[0]}px,${y}px) rotate(${ang-180-tl}deg) scaleX(-1)`:`translate(${p[0]}px,${y}px) rotate(${ang+tl}deg)`;
+  flag.classList.toggle("wave",sv>=finL);
+  P.d.setAttribute("stroke-dasharray",`${nlen(sv)} ${total}`);
 }
 function drive(to){
   cancelAnimationFrame(anim);
-  const from=carL,dur=Math.min(3200,900+Math.abs(to-from)*9),t0=performance.now();
-  const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+  const from=carL,dur=Math.min(5200,1200+Math.abs(to-from)*4.2),t0=performance.now();
+  const ease=t=>t<.15?(t/.15)**2*.075:t>.85?1-((1-t)/.15)**2*.075:.075+(t-.15)/.7*.85;
   const step=now=>{const t=Math.min(1,(now-t0)/dur);carL=from+(to-from)*ease(t);place(carL);if(t<1)anim=requestAnimationFrame(step);else anim=0};
   anim=requestAnimationFrame(step);
 }
