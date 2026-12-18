@@ -82,9 +82,16 @@ a{color:inherit}
 .band h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(30px,5vw,40px);letter-spacing:.01em}
 .band h2 b{color:var(--orange);font-weight:400}
 .band p{margin:8px 0 0;opacity:.85;max-width:58ch}
-.prog{margin-top:18px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px}
-.prog .bar{flex:1;height:10px;background:rgba(255,255,255,.14);border-radius:5px;overflow:hidden}
-.prog .bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .4s}
+.prog{margin-top:14px;display:flex;align-items:flex-end;gap:14px;font-weight:700;font-size:14px}
+.track{flex:1;position:relative;padding-top:54px}
+.road{position:relative;height:18px;background:#4a3626;border-top:2px solid #6b5038;border-bottom:2px solid #1a120c;border-radius:3px;overflow:hidden}
+.road::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,var(--sand) 0 14px,transparent 14px 28px);opacity:.55}
+.road i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,rgba(232,115,28,.85) 0 6px,rgba(232,115,28,.55) 6px 10px);transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.flag{position:absolute;right:-2px;bottom:16px;width:22px;height:34px}
+.car{position:absolute;bottom:7px;left:0;width:78px;height:51px;transition:left 1.2s cubic-bezier(.4,0,.2,1)}
+.car svg{width:100%;height:100%;display:block;animation:bump .5s ease-in-out infinite}
+@keyframes bump{50%{transform:translateY(-1.5px) rotate(-1deg)}}
+.prog #cnt{padding-bottom:1px}
 main{padding:28px 0 20px}
 ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
@@ -118,7 +125,14 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 28px;font
   <div class="wrap">
     <h2>Küçük işler <b>listesi</b></h2>
     <p>Her adımda önce linke tıkla, işini bitir, sonra "Tamamladım"a bas.</p>
-    <div class="prog"><div class="bar"><i id="fill"></i></div><span id="cnt">0/4</span></div>
+    <div class="prog">
+      <div class="track" aria-hidden="true">
+        <div class="road"><i id="fill"></i></div>
+        <svg class="flag" viewBox="0 0 22 34"><path d="M3 34V2" stroke="#f1e8dc" stroke-width="2"/><path d="M4 3h15v11H4z" fill="#f1e8dc"/><path d="M4 3h5v4H4zM14 3h5v4h-5zM9 7h5v4H9zM4 11h5v3H4zM14 11h5v3h-5z" fill="#2b1f16"/></svg>
+        <div class="car" id="car"><svg viewBox="0 0 64 42"><g fill="none" stroke="#e8731c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 25 L58 23"/><path d="M8 25 L5 16 L19 15"/><path d="M19 25 L24 6 L38 6 L45 22"/><path d="M24 6 L21 15 M38 6 L33 15"/><path d="M45 22 L60 19 L58 23"/><path d="M19 15 L45 15"/></g><circle cx="30" cy="11" r="3.6" fill="#f1e8dc"/><g><circle cx="14" cy="31" r="9" fill="#141009"/><circle cx="14" cy="31" r="9" fill="none" stroke="#c9a77c" stroke-width="2" stroke-dasharray="2.4 2"/><circle cx="14" cy="31" r="3" fill="#c9a77c"/><circle cx="50" cy="31" r="9" fill="#141009"/><circle cx="50" cy="31" r="9" fill="none" stroke="#c9a77c" stroke-width="2" stroke-dasharray="2.4 2"/><circle cx="50" cy="31" r="3" fill="#c9a77c"/></g></svg></div>
+      </div>
+      <span id="cnt">0/4</span>
+    </div>
   </div>
 </section>
 <main>
@@ -168,7 +182,9 @@ function render(){
         </div>
       </div>
     </li>`}).join("");
-  document.getElementById("fill").style.width=(st.done/steps.length*100)+"%";
+  const pr=st.done/steps.length;
+  document.getElementById("fill").style.width=(pr*100)+"%";
+  document.getElementById("car").style.left=`calc(${pr} * (100% - 96px))`;
   document.getElementById("cnt").textContent=`${st.done}/${steps.length}`;
   document.getElementById("fin").classList.toggle("on",st.done>=steps.length);
 }
