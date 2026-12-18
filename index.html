@@ -200,26 +200,25 @@ function layout(){
   const M={};for(const k in mark)M[k]=len(mark[k]);
   sk.setAttribute("d",head+seg.join(""));totalS=sk.getTotalLength();
   // features (skeleton length units)
-  const moguls=[],K=lis.length-1;
+  const K=lis.length-1;
   const span=(a,b,f)=>a+(b-a)*f;
   feats=[];
   for(let k=0;k<K;k++){
-    const ua=M["u"+k],ub=M["ue"+k];
-    if(k===1){const s0=span(ua,ub,.28);feats.push({t:"ramp",s0,rl:34,jl:Math.min(150,(ub-ua)*.32),h:18,H:30})}
-    else if(k===2){const s0=span(ua,ub,.3),n=Math.max(4,Math.min(7,Math.floor((ub-ua)*.35/20)));feats.push({t:"tires",s0,n,sp:20})}
-    else for(const f of [.25,.42,.6,.75])moguls.push([span(ua,ub,f),9]);
+    const ua=M["u"+k],ub=M["ue"+k],L=ub-ua;
+    if(k===0){const s0=span(ua,ub,.3),hs=[8,13,9,15,10,8],gs=[0,20,38,58,78,96];feats.push({t:"rocks",b:hs.map((h,i)=>[s0+gs[i]*Math.min(1,L/420),h,9])})}
+    else if(k===1){const s0=span(ua,ub,.28);feats.push({t:"ramp",s0,rl:38,jl:Math.min(160,L*.34),h:20,H:32})}
+    else if(k===2){const s0=span(ua,ub,.3),n=Math.max(4,Math.min(7,Math.floor(L*.35/20)));feats.push({t:"tires",b:Array.from({length:n},(_,i)=>[s0+i*20+10,8,8])})}
   }
-  for(const f of [.35,.6])moguls.push([span(M.f0,M.fin,f),7]);
+  {const L=M.fin-M.f0;feats.push({t:"logs",b:[[span(M.f0,M.fin,.3),11,10],[span(M.f0,M.fin,.3)+Math.min(90,L*.3),11,10]]})}
   // sample
   S=[];SL=[];NL=[0];
   const N=Math.ceil(totalS/3);
   for(let i=0;i<=N;i++){
     const sv=Math.min(totalS,i*totalS/N),pt=sk.getPointAtLength(sv),pa=sk.getPointAtLength(Math.max(0,sv-1.5)),pb=sk.getPointAtLength(Math.min(totalS,sv+1.5));
     let tx=pb.x-pa.x,ty=pb.y-pa.y;const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
-    const fade=Math.min(1,sv/60,(totalS-sv)/40);
-    const w=(3.2*Math.sin(sv/31)+2.4*Math.sin(sv/13.7+1.1)+1.2*Math.sin(sv/6.1+.4))*fade;
+    const fade=Math.min(1,sv/80,(totalS-sv)/60);
+    const w=(3.2*Math.sin(sv/48)+1.6*Math.sin(sv/27+1.1))*fade;
     let x=pt.x+(-ty)*w,y=pt.y+tx*w;
-    if(Math.abs(tx)>.85){let bm=0;for(const[cS,h]of moguls)bm+=h*Math.exp(-(((sv-cS)/16)**2));y-=bm}
     S.push([x,y]);SL.push(sv);
     if(i)NL.push(NL[i-1]+Math.hypot(x-S[i-1][0],y-S[i-1][1]));
   }
@@ -235,9 +234,13 @@ function layout(){
     if(f.t==="ramp"){
       const a=at(f.s0),b=at(f.s0+f.rl),e=at(f.s0+f.rl+f.jl),dr=Math.sign(b[0]-a[0])||1;
       g+=`<path d="M${a[0]},${a[1]+9} L${b[0]},${b[1]-f.h+2} L${b[0]+3*dr},${b[1]-f.h+2} L${b[0]+3*dr},${b[1]+9}Z" fill="#8a6a4a" stroke="#2b1f16" stroke-width="2" stroke-linejoin="round"/>`;
-      g+=`<path d="M${e[0]-26*dr},${e[1]+9} Q${e[0]-12*dr},${e[1]-6} ${e[0]+6*dr},${e[1]+9}Z" fill="#8a6a4a" stroke="#2b1f16" stroke-width="2"/>`;
+      g+=`<path d="M${e[0]-30*dr},${e[1]+9} Q${e[0]-12*dr},${e[1]-8} ${e[0]+8*dr},${e[1]+9}Z" fill="#8a6a4a" stroke="#2b1f16" stroke-width="2"/>`;
     }else if(f.t==="tires"){
-      for(let i=0;i<f.n;i++){const q=at(f.s0+i*f.sp+f.sp/2);g+=`<g transform="translate(${q[0]},${q[1]-3})"><circle r="9" fill="#141009"/><circle r="9" fill="none" stroke="#3a2c20" stroke-width="2" stroke-dasharray="2.5 2"/><circle r="4" fill="#5a4330"/></g>`}
+      for(const[c]of f.b){const q=at(c);g+=`<g transform="translate(${q[0]},${q[1]-3})"><circle r="9" fill="#141009"/><circle r="9" fill="none" stroke="#3a2c20" stroke-width="2" stroke-dasharray="2.5 2"/><circle r="4" fill="#5a4330"/></g>`}
+    }else if(f.t==="rocks"){
+      f.b.forEach(([c,h],i)=>{const q=at(c),w=h*1.1+4,y=q[1]+6;g+=`<path d="M${q[0]-w},${y} L${q[0]-w*.7},${y-h*.7} L${q[0]-w*.2},${y-h-2} L${q[0]+w*.45},${y-h*.85} L${q[0]+w},${y-h*.2} L${q[0]+w*.9},${y}Z" fill="${i%2?"#9a948a":"#7d776d"}" stroke="#3a342c" stroke-width="1.6" stroke-linejoin="round"/><path d="M${q[0]-w*.2},${y-h-1} L${q[0]},${y-h*.4}" stroke="#3a342c" stroke-width="1" opacity=".5"/>`});
+    }else if(f.t==="logs"){
+      for(const[c]of f.b){const q=at(c);g+=`<g transform="translate(${q[0]},${q[1]-4})"><circle r="10" fill="#8a5a32" stroke="#3a2412" stroke-width="2"/><circle r="6.5" fill="none" stroke="#5a3a1e" stroke-width="1.2"/><circle r="3" fill="none" stroke="#5a3a1e" stroke-width="1.2"/><circle r="1" fill="#3a2412"/></g>`}
     }
   }
   const fq=at(M.fin);
@@ -250,22 +253,21 @@ function layout(){
 function idx(sv){const n=SL.length-1;const f=Math.max(0,Math.min(n,sv/totalS*n));return f}
 function at(sv){const f=idx(sv),i=Math.floor(f),j=Math.min(SL.length-1,i+1),u=f-i;return[S[i][0]+(S[j][0]-S[i][0])*u,S[i][1]+(S[j][1]-S[i][1])*u]}
 function nlen(sv){const f=idx(sv),i=Math.floor(f),j=Math.min(NL.length-1,i+1);return NL[i]+(NL[j]-NL[i])*(f-i)}
-function lift(sv){
+function liftY(sv){
+  let m=0;
   for(const f of feats){
     if(f.t==="ramp"){
       const a=f.s0,b=a+f.rl,e=b+f.jl;
-      if(sv>=a&&sv<b)return[f.h*(sv-a)/f.rl,-Math.atan(f.h/f.rl)*180/Math.PI];
-      if(sv>=b&&sv<e){const u=(sv-b)/f.jl,L=f.h*(1-u)+f.H*4*u*(1-u),dL=(-f.h+f.H*4*(1-2*u))/f.jl;return[L,-Math.atan(dL)*180/Math.PI*.8]}
-    }else if(f.t==="tires"){
-      const a=f.s0,e=a+f.n*f.sp;
-      if(sv>=a&&sv<e){const ph=(sv-a)/f.sp*Math.PI;return[3+7*Math.abs(Math.sin(ph)),-14*Math.cos(ph)*Math.sign(Math.sin(ph))]}
-    }
+      if(sv>=a&&sv<b)return f.h*(sv-a)/f.rl;
+      if(sv>=b&&sv<e){const u=(sv-b)/f.jl;return f.h*(1-u)+f.H*4*u*(1-u)}
+    }else for(const[c,h,w]of f.b){const v=h*Math.exp(-(((sv-c)/w)**2));if(v>m)m=v}
   }
-  return[0,0];
+  return m;
 }
+function lift(sv){const l=liftY(sv),d=(liftY(sv+6)-liftY(sv-6))/12;return[l,-Math.atan(d)*180/Math.PI*.75]}
 function place(sv){
   if(!S.length)return;
-  const p=at(sv),a=at(Math.max(0,sv-3)),b=at(Math.min(totalS,sv+3));
+  const p=at(sv),a=at(Math.max(0,sv-10)),b=at(Math.min(totalS,sv+10));
   let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   const[lf,tl]=lift(sv);
   const y=p[1]-lf;
