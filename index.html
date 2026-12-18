@@ -4,102 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Randıman üye checklist</title>
-<meta name="claude:search" content="İTÜ Randıman takımının yeni üyeleri için adım adım checklist sayfası. Her adımda bir link açılıp işaretlenir; önceki adım bitmeden sonraki açılmaz. Lacivert üst bar, beyaz zemin, sade bir öğrenci takımı sitesi görünümünde; onboarding listesi, yapılacaklar.">
+<meta name="claude:search" content="İTÜ Randıman takımının yeni üyeleri için karşılama ve adım adım checklist sayfası. Üstte yarış pistinden döngüye alınmış bir video ve büyük vurucu yazılar, aşağı kaydırınca sırayla açılan görev listesi. Çamur kahvesi ve turuncu tonlarda, arazi yarışı havasında; onboarding sayfası, yapılacaklar listesi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat+Brush&family=Montserrat:wght@500;600;700;800&family=Rubik+Dirt&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--navy:#052447;--blue:#214369;--bg:light-dark(#ffffff,#071a33);--ink:light-dark(#1b2633,#e6ebf2);--mut:light-dark(#5b6675,#9aa8ba);--line:light-dark(#dfe3e8,#1f3654);--soft:light-dark(#f2f5f8,#0c2443)}
+:root{color-scheme:light dark;--mud:#2b1f16;--clay:#5a4330;--sand:#c9a77c;--orange:#e8731c;--red:#d1281f;--bg:light-dark(#f6f1ea,#1d1510);--ink:light-dark(#2b1f16,#f1e8dc);--mut:light-dark(#6e5a47,#b8a690);--line:light-dark(#e2d6c6,#3a2c20);--soft:light-dark(#ece3d6,#281e16)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip}
-h1,h2{margin:0;line-height:1.2}
+h1,h2{margin:0;line-height:1.1}
 a{color:inherit}
-.wrap{max-width:720px;margin:0 auto;padding:0 18px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--navy);color:#fff}
-.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;flex-wrap:wrap}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;color:#fff;overflow:hidden;background:var(--mud) url(hero.jpg) center/cover}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(43,31,22,.7) 0%,rgba(43,31,22,.5) 40%,rgba(43,31,22,.88) 82%,var(--mud) 100%),radial-gradient(ellipse at 50% 60%,rgba(232,115,28,.18),transparent 70%)}
+.hero>:not(video){position:relative;z-index:2}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;flex-wrap:wrap}
 .logo{font-weight:800;letter-spacing:.02em;font-size:17px}
 .logo span{font-weight:500;opacity:.75}
-.top nav{display:flex;gap:16px;font-size:14px}
-.top nav a{text-decoration:none;opacity:.85}
-.top nav a:hover{opacity:1;text-decoration:underline}
-.hero{background:var(--blue);color:#fff;padding:34px 0 30px}
-.hero h1{font-size:clamp(28px,5vw,38px);font-weight:800}
-.hero p{margin:10px 0 0;max-width:58ch;opacity:.9}
-.prog{margin-top:20px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
-.prog .bar{flex:1;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
-.prog .bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.top nav{display:flex;gap:18px;font-size:14px;font-weight:600}
+.top nav a{text-decoration:none;opacity:.9}
+.top nav a:hover{opacity:1;color:var(--orange)}
+.msg{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 22px 40px;max-width:900px;margin:0 auto;width:100%}
+.pre{font-size:clamp(18px,3vw,24px);font-weight:600}
+.thx{font-family:Anton,Impact,sans-serif;font-size:clamp(64px,15vw,150px);line-height:.95;color:var(--orange);letter-spacing:.01em;text-shadow:4px 4px 0 var(--mud),8px 8px 0 rgba(0,0,0,.35);animation:slam .7s cubic-bezier(.2,1.6,.4,1) .2s both;transform-origin:30% 60%;margin:8px 0 24px}
+@keyframes slam{0%{opacity:0;transform:scale(2.4) rotate(-6deg)}60%{opacity:1;transform:scale(.94) rotate(1deg)}80%{transform:scale(1.03) rotate(-1deg)}100%{transform:scale(1) rotate(-2deg)}}
+.thx{transform:rotate(-2deg)}
+.sub{margin:18px 0 0;font-size:clamp(17px,2.6vw,21px);font-weight:500;max-width:34ch}
+.but{margin-top:26px;font-size:clamp(18px,2.8vw,22px);font-weight:600}
+.dirt{display:block;font-family:"Rubik Dirt",Anton,sans-serif;font-size:clamp(36px,7.5vw,74px);line-height:1.02;color:var(--sand);transform:rotate(-4deg);margin:10px 0 18px -4px;text-shadow:3px 3px 0 rgba(43,31,22,.8);animation:rise .8s ease-out .9s both}
+@keyframes rise{from{opacity:0;transform:translateY(20px) rotate(-4deg)}to{opacity:1;transform:rotate(-4deg)}}
+.tail{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:clamp(18px,2.8vw,22px);font-weight:600}
+.pair{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tick{width:40px;height:40px;flex:none}
+.hand{font-family:"Caveat Brush",cursive;font-size:clamp(34px,6vw,52px);color:var(--red);line-height:1;transform:rotate(-3deg);display:inline-block;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.tick path.c{stroke-dasharray:50;stroke-dashoffset:50;animation:draw .5s ease-out 1.6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.down{align-self:center;margin-bottom:22px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:600;text-decoration:none;opacity:.9}
+.down svg{width:26px;height:26px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
 </style>
-<div class="top">
-  <div class="wrap">
+<section class="hero">
+  <video id="vid" autoplay muted loop playsinline poster="hero.jpg"><source src="hero.mp4" type="video/mp4"></video>
+  <div class="top">
     <div class="logo">İTÜ RANDIMAN <span>| Baja SAE</span></div>
     <nav>
       <a href="https://www.instagram.com/iturandiman/" target="_blank" rel="noopener">Instagram</a>
       <a href="https://www.linkedin.com/company/iturandiman" target="_blank" rel="noopener">LinkedIn</a>
     </nav>
   </div>
-</div>
-<section class="hero">
-  <div class="wrap">
-    <h1>Randıman'a hoş geldin!</h1>
-    <p>Takıma katıldığın için teşekkürler, seni aramızda görmek bizi gerçekten mutlu ediyor. Ama atölyede ellerini kirletmeden önce halletmen gereken birkaç küçük iş var. Aşağıdaki adımları sırayla yap: önce linke tıkla, işini bitir, sonra "Tamamladım"a bas.</p>
-    <div class="prog"><div class="bar"><i id="fill"></i></div><span id="cnt">0/4</span></div>
+  <div class="msg">
+    <div class="pre">Randıman'a katıldığın için</div>
+    <h1 class="thx">TEŞEKKÜRLER!</h1>
+    <p class="sub">Seni aramızda görmek bizi gerçekten mutlu ediyor.</p>
+    <div class="but">Ama</div>
+    <span class="dirt">ELLERİNİ KİRLETMEDEN ÖNCE</span>
+    <div class="tail">
+      <span>halletmen gereken</span>
+      <span class="pair"><svg class="tick" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="30" height="30" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path class="c" d="M10 20 L18 29 L37 4" fill="none" stroke="#d1281f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="hand">birkaç küçük iş</span></span>
+      <span>var.</span>
+    </div>
   </div>
+  <a class="down" href="#liste">Aşağı kaydır<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
 </section>
 
 <style>
+.band{background:var(--mud);color:#f1e8dc;padding:26px 0 24px;border-top:4px solid var(--orange)}
+.band h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(30px,5vw,40px);letter-spacing:.01em}
+.band h2 b{color:var(--orange);font-weight:400}
+.band p{margin:8px 0 0;opacity:.85;max-width:58ch}
+.prog{margin-top:18px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px}
+.prog .bar{flex:1;height:10px;background:rgba(255,255,255,.14);border-radius:5px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .4s}
 main{padding:28px 0 20px}
 ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
-.n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;border:2px solid var(--line);color:var(--mut)}
-li.now .n{border-color:var(--blue);background:var(--blue);color:#fff}
-li.ok .n{border-color:var(--navy);background:var(--navy);color:#fff}
-:root[data-theme=dark] li.ok .n,:root:not([data-theme=light]) li.ok .n{border-color:light-dark(var(--navy),#e6ebf2)}
-li h2{font-size:18px;font-weight:700;margin-top:4px}
+li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
+.n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;border:2px solid var(--line);color:var(--mut)}
+li.now .n{border-color:var(--orange);background:var(--orange);color:#fff}
+li.ok .n{border-color:var(--clay);background:var(--clay);color:#fff}
+li h3{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.3}
 li p{margin:4px 0 0;color:var(--mut);font-size:15px}
 .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
-.go,.done{font:600 14px/1 Montserrat,Arial,sans-serif;min-height:42px;padding:0 16px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.go{background:var(--blue);color:#fff;border:1px solid var(--blue)}
-.go:hover{background:var(--navy);border-color:var(--navy)}
+.go,.done{font:700 14px/1 Montserrat,Arial,sans-serif;min-height:42px;padding:0 16px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.go{background:var(--orange);color:#fff;border:1px solid var(--orange)}
+.go:hover{background:#c95f12;border-color:#c95f12}
 .done{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.done:not(:disabled):hover{border-color:var(--blue)}
+.done:not(:disabled):hover{border-color:var(--orange)}
 .done:disabled{opacity:.4;cursor:not-allowed}
-.go:focus-visible,.done:focus-visible,.reset:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.go:focus-visible,.done:focus-visible,.reset:focus-visible,.down:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .hint{font-size:13px;color:var(--mut)}
 li.ok .go{background:transparent;color:var(--mut);border-color:var(--line)}
-li.ok .tag{font-size:13px;font-weight:600;color:var(--blue)}
-:root:not([data-theme=light]) li.ok .tag{color:light-dark(var(--blue),#9fb9da)}
+li.ok .tag{font-size:13px;font-weight:700;color:var(--clay)}
+:root:not([data-theme=light]) li.ok .tag{color:light-dark(var(--clay),var(--sand))}
 li.lock{opacity:.5}
 li.lock .go{pointer-events:none;background:var(--soft);color:var(--mut);border-color:var(--line)}
-.fin{display:none;margin-top:24px;padding:18px 20px;background:var(--soft);border-left:4px solid var(--blue);border-radius:4px}
+.fin{display:none;margin-top:24px;padding:18px 20px;background:var(--soft);border-left:4px solid var(--orange);border-radius:4px}
 .fin.on{display:block}
 .fin b{display:block;font-size:17px}
 .fin span{color:var(--mut);font-size:15px}
 .reset{margin-top:18px;font:13px Montserrat,Arial,sans-serif;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:40px;padding:0}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 28px;font-size:13px;color:var(--mut)}
-footer a{text-decoration:none}
-footer a:hover{text-decoration:underline}
 </style>
+<section class="band" id="liste">
+  <div class="wrap">
+    <h2>Küçük işler <b>listesi</b></h2>
+    <p>Her adımda önce linke tıkla, işini bitir, sonra "Tamamladım"a bas.</p>
+    <div class="prog"><div class="bar"><i id="fill"></i></div><span id="cnt">0/4</span></div>
+  </div>
+</section>
 <main>
   <div class="wrap">
     <ol id="list"></ol>
     <div class="fin" id="fin">
       <b>Tüm adımları tamamladın, teşekkürler!</b>
-      <span>Takımla ilgili duyurular grup üzerinden yapılacak.</span>
+      <span>Takımla ilgili duyurular grup üzerinden yapılacak. Atölyede görüşürüz.</span>
     </div>
     <button class="reset" id="reset" type="button">İlerlemeyi sıfırla</button>
   </div>
 </main>
 <footer>
-  <div class="wrap">
-    İTÜ Randıman Proje Takımı · İTÜ Makina Fakültesi<br>
-    Sorun olursa: itu.randiman@gmail.com
-  </div>
+  <div class="wrap">İTÜ Randıman Proje Takımı · İTÜ Makina Fakültesi</div>
 </footer>
 
 <script>
@@ -125,7 +158,7 @@ function render(){
     return `<li class="${ok?"ok":now?"now":"lock"}">
       <div class="n">${ok?"✓":i+1}</div>
       <div>
-        <h2>${s.t}</h2>
+        <h3>${s.t}</h3>
         <p>${s.d}</p>
         <div class="act">
           <a class="go" data-i="${i}" ${lock?'aria-disabled="true" tabindex="-1"':`href="${s.u}" target="_blank" rel="noopener"`}>${s.b}</a>
@@ -155,6 +188,9 @@ list.addEventListener("click",e=>{
   }
 });
 document.getElementById("reset").addEventListener("click",()=>{st={done:0,opened:[]};save();render()});
+const v=document.getElementById("vid");
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause()}
+else{const p=v.play();if(p&&p.catch)p.catch(()=>{})}
 addEventListener("claude:export",e=>e.detail.setRows("#list",steps.map((s,i)=>({"Adım":String(i+1),"Görev":s.t,"Açıklama":s.d,"Link":s.u,"Durum":i<st.done?"Tamamlandı":"Bekliyor"}))));
 h?.snapshot?.(()=>st);
 function start(d){load(d);render()}
